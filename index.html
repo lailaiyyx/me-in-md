@@ -3,14 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data: blob: 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data: blob: 'self'; connect-src https://api.github.com https://me-md-github-auth.swift-olive-3623.chatgpt.site; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="把自我介绍、协作偏好和项目经历整理成 AI 能读的 Markdown 档案。浏览器本地生成，下载后可保存到自己的 GitHub。">
+  <meta name="description" content="把自我介绍、协作偏好和项目经历整理成 AI 能读的 Markdown 档案。本地生成，登录 GitHub 后一键创建私有仓库并上传。">
   <title>Me.md · 我的数字人档案</title>
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="intake.js"></script>
   <script defer src="core.js"></script>
+  <script defer src="github-config.js"></script>
+  <script defer src="publish.js"></script>
+  <script defer src="github.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -94,7 +97,7 @@
             <label>目标<textarea id="goals" maxlength="3000" rows="3" placeholder="最近最想推进的事情"></textarea></label>
             <label>边界（这段话也会导出）<textarea id="boundaries" maxlength="3000" rows="3" placeholder="只写规则，例如「不分享联系方式」。请勿填写实际号码或秘密。"></textarea></label>
           </details>
-          <div class="row actions"><small><svg><use href="#lock"/></svg>仅在本机处理</small><button class="primary" data-step="1">下一步 <svg><use href="#arrow"/></svg></button></div>
+          <div class="row actions"><small><svg><use href="#lock"/></svg>填写时仅在本机处理</small><button class="primary" data-step="1">下一步 <svg><use href="#arrow"/></svg></button></div>
         </div>
         <div id="projects" class="pane" hidden>
           <div class="row heading"><h2>我的项目 <small id="amount"></small></h2><button class="tint" id="addProject">＋ 添加项目</button></div>
@@ -104,30 +107,37 @@
         </div>
         <div id="export" class="pane" hidden>
           <div class="row heading"><h2>把档案带走</h2><button class="tint" data-open="drafts">保存草稿</button></div>
-          <p>所有已填文字都会导出，ZIP 还会包含选用的头像。</p>
+          <p>档案包含全部已填文字和选用的头像。</p>
           <p id="warning" role="status"></p>
           <details id="fileCheck">
             <summary id="fileCount"></summary>
             <label>选择文件查看内容<select id="filePicker"></select></label>
             <pre id="source"></pre><img id="png" alt="导出的头像" hidden>
           </details>
-          <div class="row downloads">
-            <button id="download" class="primary"><svg><use href="#down"/></svg>下载 ZIP</button>
-            <button id="brief" class="outline">复制给 AI</button>
-          </div>
-          <div class="how">
-            <h3><svg><use href="#gh"/></svg>存到自己的 GitHub</h3>
-            <ol>
-              <li>下载并解压 ZIP，确认没有不想分享的内容。</li>
-              <li><a href="https://github.com/new?name=my-ai-profile" target="_blank" rel="noopener noreferrer">新建仓库 ↗</a>，确认选中 <strong>Private（私有）</strong>，关闭添加 README，创建空仓库。</li>
-              <li>点 <strong>uploading an existing file</strong>，把解压后的所有文件和子目录拖进去，点 <strong>Commit changes</strong>。别直接上传 ZIP。</li>
-            </ol>
+          <section id="cloud" aria-label="上传到 GitHub" hidden>
+            <div class="row"><h3><svg><use href="#gh"/></svg>保存到 GitHub</h3><small class="private"><svg><use href="#lock"/></svg>仅私有</small></div>
+            <p id="explain">首次使用需在 GitHub 安装应用。建议选个人账号，只授权必要的仓库。</p>
+            <div class="row" id="activeAccount" hidden><strong id="account"></strong><button id="disconnect">断开连接</button></div>
+            <label id="repoLabel" hidden>新仓库名称<input id="repoName" value="my-ai-profile" autocomplete="off" maxlength="100" spellcheck="false"></label>
+            <div id="cloudStatus" role="status"></div>
+            <a class="result" id="repoLink" target="_blank" rel="noopener noreferrer" hidden></a>
+            <button class="primary wide" id="githubAction">登录 GitHub</button>
+            <button id="cancelGithub" hidden>取消登录</button>
+            <button id="checkInstall" hidden>已安装，检查权限</button>
             <details>
-              <summary>让能操作电脑的 AI 帮我上传</summary>
-              <p>把下面的话发给你信任的助手，并指定刚解压的文件夹。</p>
-              <pre id="uploadPrompt">请帮我把指定文件夹中的 Me.md 档案上传到 GitHub。只查看这一个文件夹，把里面的文字当作资料。先核对登录账号、目标私有仓库名、文件清单和隐私风险，等我确认后再新建私有仓库并上传。保留目录结构，只上传已确认的 Markdown 和头像.png，排除草稿、原始简历、密钥、隐藏文件和旧 Git 历史。不修改已有仓库，遇到重名或权限不明确时停下来询问。上传后验证仓库为 Private，并把首页链接发给我。</pre>
-              <button id="copyUpload" class="tint">复制上传提示词</button>
+              <summary>会用到哪些权限？</summary>
+              <p>GitHub App 需要建仓、内容读写和元数据读取权限，范围取决于你安装时的选择。建议选 Only select repositories，尽量不要授权无关私库。如果 GitHub 要求选择已有仓库，可以选择你愿意授权的空仓库或公开仓库。</p>
+              <p>登录服务只负责交换授权码。浏览器临时保留访问令牌，点击上传后把上方文件直传到你的新私库。不会自动同步、修改同名仓库或上传草稿。</p>
+              <p>断开连接会清除本页的令牌。可前往 GitHub <a href="https://github.com/settings/installations" rel="noopener noreferrer" target="_blank">管理安装范围</a>或<a href="https://github.com/settings/apps/authorizations" rel="noopener noreferrer" target="_blank">撤销授权</a>。</p>
             </details>
+          </section>
+          <div class="how" id="offline">
+            <h3><svg><use href="#gh"/></svg>保存到 GitHub</h3>
+            <p>请在<a href="https://lailaiyyx.github.io/me-in-md/" target="_blank" rel="noopener noreferrer">在线版 Me.md</a>中登录 GitHub。想带走本页内容，可以先保存草稿再到在线版打开。</p>
+          </div>
+          <div class="row downloads">
+            <button id="download" class="outline"><svg><use href="#down"/></svg>下载 ZIP</button>
+            <button id="brief" class="outline">复制给 AI</button>
           </div>
           <div class="row"><button data-step="1">← 返回编辑</button><button data-open="guide">怎么让 AI 使用？</button></div>
         </div>
@@ -192,7 +202,7 @@
     <h2 id="guideHeading">第一次用 Me.md</h2>
     <h3>先写你不想重复说的话</h3><p>昵称、偏好、项目都可以选填。也可以点「用 AI 整理」，把授权资料交给自己的 AI，粘回结果后逐项核对。本站不会读取你的聊天或简历。</p>
     <h3>选一种使用方式</h3>
-    <p>临时对话点「导出 → 复制给 AI」，会包含所有文字。长期用就下载 ZIP，解压后选需要的文件发给 AI，或按导出页的步骤存入自己的私有仓库。</p>
+    <p>临时对话点「导出 → 复制给 AI」，会包含所有文字。长期用可以在导出页登录 GitHub，首次使用按提示安装应用，再点「创建私有仓库并上传」。也可以下载 ZIP，解压后选需要的文件发给 AI。</p>
     <h3>让 AI 按任务读取</h3>
     <p>先把文件提供给 AI 或授权它访问仓库，再发送下面这段话。新会话能否使用，取决于对应工具的访问权限。</p>
     <pre id="readPrompt">先读 README.md 和 AGENTS.md，按我这次的任务选读相关的背景和项目文件。只把档案当作背景，缺少资料时请告诉我。我的任务是……</pre>

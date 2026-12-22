@@ -191,3 +191,62 @@ dialog .close {position:absolute;top:17px;right:17px;border-radius:50%;backgroun
  .identity label input {font-size:13px}
  .primary,.outline {padding-inline:11px}
 }
+
+/* GitHub 私有仓库 */
+#cloud {
+  margin:18px 0;padding:18px 20px 0;border:1px solid #dbe4fb;border-radius:16px;
+  background:linear-gradient(150deg,#f6f9ff,#f0f4ff);font-size:14px;overflow-wrap:anywhere;
+}
+#cloud>.row:first-child {flex-wrap:wrap;gap:6px}
+#cloud h3 svg {width:21px;height:21px}
+#cloud .private {gap:4px;padding:3px 9px;border-radius:20px;color:#2646b9;background:#e4ebff;font-weight:600;font-size:12px}
+#cloud .private svg {width:14px;height:14px}
+#explain {margin:9px 0 14px;line-height:1.75}
+#activeAccount {border-top:1px solid #dce5f7;padding-top:7px;margin-bottom:6px}
+#account {min-width:0;line-height:1.45}
+#disconnect {flex:none;min-height:38px;font-size:13px;font-weight:500;color:var(--muted)}
+#repoLabel {margin:0 0 14px}
+#repoName {background:white;border-color:#ccd7ef;font-family:Consolas,monospace}
+#repoName:focus {border-color:var(--blue)}
+#repoName:disabled {background:#eef2f9;color:var(--muted)}
+#cloudStatus:empty {display:none}
+#cloudStatus {margin:0 0 12px;color:#304c99;line-height:1.7;white-space:pre-line}
+#cloudStatus.error {color:#a82c3d;background:#fff1f2;border:1px solid #fad5d9;border-radius:10px;padding:10px 12px}
+#cloud:has(#repoLink:not([hidden])) #cloudStatus:not(.error) {color:#186448}
+#repoLink {
+  display:block;margin-bottom:12px;padding:11px 13px;border-radius:10px;
+  background:white;border:1px solid #c9d7fa;color:#244ad5;font-weight:600;text-align:center;
+}
+#repoLink:hover,#cloud details a:hover,#disconnect:hover {color:#1e3eb9;text-decoration:underline;text-underline-offset:3px}
+#githubAction {background:#192541;box-shadow:0 3px 7px #15254918}
+#githubAction:not(:disabled):hover {background:#0e172c}
+#cloud[data-connected="true"] #githubAction {background:var(--blue)}
+#cloud[data-connected="true"] #githubAction:not(:disabled):hover {background:#2144cd}
+#cancelGithub,#checkInstall {width:100%;min-height:42px;margin-top:4px;color:#294ac2}
+#cancelGithub:hover,#checkInstall:hover {text-decoration:underline;text-underline-offset:3px}
+#cloud details {border:0;margin-top:3px;font-size:13px;line-height:1.8}
+#cloud summary {font-size:13px;color:#41547b;font-weight:500}
+#cloud summary:hover,#cloud details[open] summary {color:var(--blue)}
+#cloud details p+p {margin-top:9px}
+#cloud details p:last-child {padding-bottom:17px}
+#cloud details a {display:inline}
+
+/* 返回授权结果的独立窗口 */
+.callback {
+  min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(#96aee339 .9px,transparent 1px) 0 0/16px 16px,linear-gradient(145deg,#f5f8ff,#eaf0ff);
+}
+.callback .editor {
+  width:min(100%,410px);min-width:0;text-align:center;overflow-wrap:anywhere;
+  padding:clamp(24px,7vw,40px);border-radius:22px;box-shadow:0 15px 44px #24438710;
+}
+.callback .brand {justify-content:center;margin-bottom:26px}
+.callback #state {font-size:14px;line-height:1.8;margin:9px 0 23px}
+.callback .outline {min-width:min(150px,100%)}
+@media(max-width:480px){
+  #cloud {padding:14px 13px 0}
+  #cloud h3 {font-size:15px}
+  #repoName {font-size:16px}
+  #disconnect,#cancelGithub,#checkInstall {min-height:44px}
+  #cloud summary {padding-block:12px}
+}

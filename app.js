@@ -146,6 +146,7 @@
   }
 
   function change() {
+    github.changed();
     dirty = filled();
     preview();
   }
@@ -183,6 +184,7 @@
     keys.forEach(k => $(k).value = data[k] || '');
     avatar = data.avatar || '';
     projects = (data.projects || []).map(p => ({...p}));
+    github.reset();
     isSample = source === 'sample';
     dirty = source === 'ai';
     all('.pane details').forEach(d => d.open = false);
@@ -203,7 +205,7 @@
   $('copyPrompt').onclick = () => copy(prompt);
   $('copyAvatar').onclick = () => copy($('avatarPrompt').textContent);
   $('copyRead').onclick = () => copy($('readPrompt').textContent);
-  $('copyUpload').onclick = () => copy($('uploadPrompt').textContent);
+
   $('apply').onclick = () => {
     try {
       const data = parse($('json').value);
@@ -325,6 +327,7 @@
   function inspect() {
     const data = model();
     archive = files(data);
+    github.inspect();
     const names = Object.keys(archive);
     $('fileCount').textContent = '查看全部 ' + names.length + ' 个文件';
     $('filePicker').replaceChildren(...names.map(name => new Option(name,name)));
@@ -381,6 +384,7 @@
     } catch (err) { $('draftError').textContent = err.message; }
   };
 
+  const github = window.MeCloud({ archive: () => archive, checked });
   const arrowIcon = $('sample').querySelector('svg');
   preview();
   go(0,false);
