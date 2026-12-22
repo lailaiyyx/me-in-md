@@ -116,7 +116,7 @@
           </details>
           <section id="cloud" aria-label="上传到 GitHub" hidden>
             <div class="row"><h3><svg><use href="#gh"/></svg>保存到 GitHub</h3><small class="private"><svg><use href="#lock"/></svg>仅私有</small></div>
-            <p id="explain">首次使用需在 GitHub 安装应用。建议选个人账号，只授权必要的仓库。</p>
+            <p id="explain">首次安装请选择个人账号。「仅选择存储库」需要至少选一个已有仓库，建议选空私库。</p>
             <div class="row" id="activeAccount" hidden><strong id="account"></strong><button id="disconnect">断开连接</button></div>
             <label id="repoLabel" hidden>新仓库名称<input id="repoName" value="my-ai-profile" autocomplete="off" maxlength="100" spellcheck="false"></label>
             <div id="cloudStatus" role="status"></div>
@@ -125,8 +125,9 @@
             <button id="cancelGithub" hidden>取消登录</button>
             <button id="checkInstall" hidden>已安装，检查权限</button>
             <details>
-              <summary>会用到哪些权限？</summary>
-              <p>GitHub App 需要建仓、内容读写和元数据读取权限，范围取决于你安装时的选择。建议选 Only select repositories，尽量不要授权无关私库。如果 GitHub 要求选择已有仓库，可以选择你愿意授权的空仓库或公开仓库。</p>
+              <summary>如何选仓库？会用到哪些权限？</summary>
+              <p>选择 Only select repositories（仅选择存储库）时，应用会获得所选仓库的内容读写和元数据读取权限，以及建仓权限。请避开存有私人资料或重要代码的仓库。</p>
+              <p>没有合适的仓库时，可先<a href="https://github.com/new?name=me-md-access&amp;visibility=private" target="_blank" rel="noopener noreferrer">新建一个空私库</a>，确认可见性为 Private。安装时选它，上传时 Me.md 会另建一个私库存放档案。</p>
               <p>登录服务只负责交换授权码。浏览器临时保留访问令牌，点击上传后把上方文件直传到你的新私库。不会自动同步、修改同名仓库或上传草稿。</p>
               <p>断开连接会清除本页的令牌。可前往 GitHub <a href="https://github.com/settings/installations" rel="noopener noreferrer" target="_blank">管理安装范围</a>或<a href="https://github.com/settings/apps/authorizations" rel="noopener noreferrer" target="_blank">撤销授权</a>。</p>
             </details>

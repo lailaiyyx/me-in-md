@@ -17,7 +17,7 @@
 ## 保存到自己的 GitHub 私有仓库
 
 1. 打开 [Me.md 在线版](https://lailaiyyx.github.io/me-in-md/)，点「导出」→「登录 GitHub」。
-2. 首次使用时，在 GitHub 选择**个人账号**安装 [Me.md Profile](https://github.com/apps/me-md-profile)。建议选 **Only select repositories**，只授权必要的仓库。安装后会自动检查权限，未自动返回时可点「已安装，检查权限」。
+2. 首次使用时，在 GitHub 选择**个人账号**安装 [Me.md Profile](https://github.com/apps/me-md-profile)。建议选 **Only select repositories（仅选择存储库）**。GitHub 要求至少选一个已有仓库，应用会获得其内容读写权限。没有合适的仓库时，可以先[新建一个空私库](https://github.com/new?name=me-md-access&visibility=private)供安装时选择。安装后会自动检查权限，未自动返回时可点「已安装，检查权限」。
 3. 核对账号、文件和头像。新仓库默认名为 `my-ai-profile`，可以修改。点「创建私有仓库并上传」，完成后点链接直达新仓库。
 
 遇到同名仓库，Me.md 不会覆盖它。上传中断时，先到 GitHub 检查仓库是否已创建、文件是否齐全，再决定是否重试。

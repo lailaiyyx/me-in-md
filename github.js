@@ -30,7 +30,7 @@ window.MeCloud = function MeCloud({archive, checked}) {
     $('disconnect').disabled = upload;
     $('explain').textContent = result ? '上传完成。之后修改本页不会自动同步。' :
       ready ? '只会新建私有仓库，重名时不会覆盖。' :
-      '首次使用需在 GitHub 安装应用。请选择个人账号，只授权必要的仓库。';
+      '首次安装请选择个人账号。「仅选择存储库」需要至少选一个已有仓库，建议选空私库。';
     $('repoLabel').hidden = !ready;
     name.disabled = upload;
     action.hidden = result;
